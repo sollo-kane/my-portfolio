@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kane — Developer · Designer · Motion Creator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0E14;
+    --bg-alt:#10141C;
+    --panel:#151B26;
+    --panel-2:#1B2330;
+    --border:#232B3A;
+    --text:#EDEFF4;
+    --text-dim:#8B93A7;
+    --text-faint:#4E5768;
+    --dev:#4C8DFF;
+    --design:#FF6FA0;
+    --motion:#FFB020;
+    --mono:'JetBrains Mono', monospace;
+    --display:'Space Grotesk', sans-serif;
+    --body:'Inter', sans-serif;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+
+  ::selection{background:var(--motion);color:#0B0E14;}
+
+  /* ===== scanline / grain texture ===== */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:9999;
+    background:repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.012) 0px,
+      rgba(255,255,255,0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    opacity:0.5;
+  }
+
+  /* ===== NAV ===== */
+  nav{
+    position:fixed;
+    top:0;left:0;right:0;
+    z-index:1000;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:20px 40px;
+    background:rgba(11,14,20,0.75);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-logo{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.08em;
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .nav-logo .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--motion);
+    animation:blink 2.4s infinite;
+  }
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.25;}}
+  .nav-links{display:flex;gap:32px;}
+  .nav-links a{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.1em;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    transition:color 0.2s;
+    position:relative;
+  }
+  .nav-links a:hover, .nav-links a:focus-visible{color:var(--text);}
+  .nav-links a:focus-visible{outline:1px solid var(--motion);outline-offset:4px;}
+
+  @media (max-width:720px){
+    .nav-links{display:none;}
+    nav{padding:16px 20px;}
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:100px 40px 60px;
+    position:relative;
+  }
+  .viewfinder{
+    position:relative;
+    max-width:1100px;
+    margin:0 auto;
+    width:100%;
+    border:1px solid var(--border);
+    padding:36px;
+    min-height:60vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+  }
+  .corner{
+    position:absolute;
+    width:22px;height:22px;
+    border-color:var(--motion);
+  }
+  .corner.tl{top:-1px;left:-1px;border-top:2px solid;border-left:2px solid;}
+  .corner.tr{top:-1px;right:-1px;border-top:2px solid;border-right:2px solid;}
+  .corner.bl{bottom:-1px;left:-1px;border-bottom:2px solid;border-left:2px solid;}
+  .corner.br{bottom:-1px;right:-1px;border-bottom:2px solid;border-right:2px solid;}
+
+  .hud-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    color:var(--text-dim);
+    text-transform:uppercase;
+  }
+  .hud-row .rec{
+    display:flex;align-items:center;gap:8px;
+    color:#ff5f57;
+  }
+  .hud-row .rec .rdot{
+    width:8px;height:8px;border-radius:50%;
+    background:#ff5f57;
+    animation:blink 1.2s infinite;
+  }
+
+  .hero-center{
+    text-align:center;
+    padding:60px 0;
+  }
+  .hero-eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.25em;
+    color:var(--motion);
+    text-transform:uppercase;
+    margin-bottom:20px;
+  }
+  .hero h1{
+    font-family:var(--display);
+    font-weight:700;
+    font-size:clamp(64px, 14vw, 160px);
+    line-height:0.9;
+    letter-spacing:-0.02em;
+    color:var(--text);
+  }
+  .hero-role{
+    font-family:var(--display);
+    font-weight:500;
+    font-size:clamp(16px, 2.4vw, 24px);
+    color:var(--text-dim);
+    margin-top:24px;
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .hero-role span{display:flex;align-items:center;gap:14px;}
+  .hero-role .sep{color:var(--text-faint);}
+  .role-dev{color:var(--dev);}
+  .role-design{color:var(--design);}
+  .role-motion{color:var(--motion);}
+
+  .hero-footer-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-faint);
+    letter-spacing:0.05em;
+  }
+  .scroll-cue{
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+  }
+  .scroll-cue .arrow{animation:bob 2s infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(6px);}}
+
+  /* ===== SECTION SHARED ===== */
+  section{
+    padding:120px 40px;
+    max-width:1200px;
+    margin:0 auto;
+  }
+  .section-label{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.2em;
+    color:var(--text-faint);
+    text-transform:uppercase;
+    margin-bottom:14px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .section-label::before{
+    content:"";
+    width:24px;height:1px;
+    background:var(--text-faint);
+  }
+  .section-title{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:clamp(32px,4vw,48px);
+    letter-spacing:-0.01em;
+    margin-bottom:48px;
+    max-width:700px;
+  }
+
+  /* ===== ABOUT ===== */
+  .about-grid{
+    display:grid;
+    grid-template-columns:1.3fr 1fr;
+    gap:60px;
+    align-items:start;
+  }
+  .about-text p{
+    font-size:18px;
+    color:var(--text-dim);
+    margin-bottom:20px;
+    max-width:56ch;
+  }
+  .about-text strong{color:var(--text);font-weight:500;}
+  .props-panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    padding:0;
+  }
+  .props-panel .props-head{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:0.15em;
+    color:var(--text-faint);
+    text-transform:uppercase;
+    padding:12px 20px;
+    border-bottom:1px solid var(--border);
+  }
+  .prop-row{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:14px 20px;
+    border-bottom:1px solid var(--border);
+    font-size:13px;
+  }
+  .prop-row:last-child{border-bottom:none;}
+  .prop-key{
+    font-family:var(--mono);
+    color:var(--text-faint);
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    white-space:nowrap;
+  }
+  .prop-val{color:var(--text-dim);text-align:right;}
+
+  @media (max-width:860px){
+    .about-grid{grid-template-columns:1fr;}
+  }
+
+  /* ===== TIMELINE (signature element) ===== */
+  .timeline-wrap{
+    background:var(--panel);
+    border:1px solid var(--border);
+  }
+  .ruler{
+    display:flex;
+    justify-content:space-between;
+    padding:14px 24px;
+    border-bottom:1px solid var(--border);
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--text-faint);
+    letter-spacing:0.05em;
+  }
+  .track{
+    display:flex;
+    border-bottom:1px solid var(--border);
+    min-height:84px;
+  }
+  .track:last-child{border-bottom:none;}
+  .track-label{
+    width:120px;
+    flex-shrink:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:4px;
+    padding:16px 20px;
+    border-right:1px solid var(--border);
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+  }
+  .track-label .dot{width:8px;height:8px;border-radius:2px;}
+  .track[data-track="dev"] .track-label .dot{background:var(--dev);}
+  .track[data-track="design"] .track-label .dot{background:var(--design);}
+  .track[data-track="motion"] .track-label .dot{background:var(--motion);}
+  .track-label span.count{color:var(--text-faint);font-size:10px;}
+
+  .lane{
+    position:relative;
+    flex:1;
+    background-image:repeating-linear-gradient(to right, var(--border) 0, var(--border) 1px, transparent 1px, transparent 20%);
+  }
+  .clip{
+    position:absolute;
+    top:14px;bottom:14px;
+    border-radius:4px;
+    border:1px solid transparent;
+    padding:10px 14px;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    overflow:hidden;
+    transition:transform 0.15s ease, border-color 0.15s ease;
+  }
+  .clip:hover, .clip:focus-visible{transform:translateY(-2px);}
+  .clip:focus-visible{outline:2px solid var(--text); outline-offset:2px;}
+  .clip.active{border-color:var(--text);}
+  .track[data-track="dev"] .clip{background:rgba(76,141,255,0.14);}
+  .track[data-track="dev"] .clip:hover, .track[data-track="dev"] .clip.active{background:rgba(76,141,255,0.22);border-color:var(--dev);}
+  .track[data-track="design"] .clip{background:rgba(255,111,160,0.14);}
+  .track[data-track="design"] .clip:hover, .track[data-track="design"] .clip.active{background:rgba(255,111,160,0.22);border-color:var(--design);}
+  .track[data-track="motion"] .clip{background:rgba(255,176,32,0.14);}
+  .track[data-track="motion"] .clip:hover, .track[data-track="motion"] .clip.active{background:rgba(255,176,32,0.22);border-color:var(--motion);}
+  .track[data-track="motion"] .clip.upcoming{border-style:dashed;background:rgba(255,255,255,0.03);}
+
+  .clip-name{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:13px;
+    color:var(--text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .clip-tag{
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--text-dim);
+    margin-top:2px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .detail-panel{
+    border-top:1px solid var(--border);
+    padding:28px 24px;
+    display:none;
+  }
+  .detail-panel.open{display:block;}
+  .detail-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:10px;
+  }
+  .detail-swatch{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+  .detail-title{font-family:var(--display);font-weight:700;font-size:20px;}
+  .detail-meta{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-faint);
+    letter-spacing:0.05em;
+    margin-bottom:14px;
+    text-transform:uppercase;
+  }
+  .detail-desc{color:var(--text-dim);font-size:15px;max-width:64ch;margin-bottom:16px;}
+  .detail-stack{display:flex;flex-wrap:wrap;gap:8px;}
+  .stack-chip{
+    font-family:var(--mono);
+    font-size:11px;
+    padding:5px 10px;
+    border:1px solid var(--border);
+    color:var(--text-dim);
+    border-radius:3px;
+  }
+  .detail-hint{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-faint);
+    padding:28px 24px;
+  }
+
+  @media (max-width:720px){
+    .track{flex-direction:column;min-height:auto;}
+    .track-label{width:100%;border-right:none;border-bottom:1px solid var(--border);flex-direction:row;padding:10px 16px;}
+    .lane{height:150px;background-image:none;}
+    .ruler{display:none;}
+  }
+
+  /* ===== SKILLS ===== */
+  .skills-groups{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+  }
+  .skill-group{
+    border:1px solid var(--border);
+    padding:24px;
+    background:var(--panel);
+  }
+  .skill-group-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    margin-bottom:18px;
+    color:var(--text-dim);
+  }
+  .skill-group-head .dot{width:8px;height:8px;border-radius:2px;}
+  .skill-group[data-t="dev"] .dot{background:var(--dev);}
+  .skill-group[data-t="design"] .dot{background:var(--design);}
+  .skill-group[data-t="motion"] .dot{background:var(--motion);}
+  .skill-list{display:flex;flex-wrap:wrap;gap:8px;}
+  .skill-chip{
+    font-family:var(--body);
+    font-size:13px;
+    padding:6px 12px;
+    border:1px solid var(--border);
+    border-radius:20px;
+    color:var(--text);
+  }
+
+  @media (max-width:860px){
+    .skills-groups{grid-template-columns:1fr;}
+  }
+
+  /* ===== CONTACT ===== */
+  .contact-panel{
+    border:1px solid var(--border);
+    padding:60px 40px;
+    text-align:center;
+    background:radial-gradient(circle at 50% 0%, rgba(255,176,32,0.06), transparent 60%);
+  }
+  .contact-panel .section-label{justify-content:center;}
+  .contact-panel .section-label::before{display:none;}
+  .contact-title{
+    font-family:var(--display);
+    font-weight:700;
+    font-size:clamp(28px,5vw,52px);
+    margin-bottom:24px;
+  }
+  .contact-title .accent{color:var(--motion);}
+  .contact-actions{
+    display:flex;
+    gap:16px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-top:20px;
+  }
+  .btn{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.05em;
+    padding:14px 28px;
+    border:1px solid var(--border);
+    transition:all 0.2s;
+  }
+  .btn-primary{background:var(--motion);color:#0B0E14;border-color:var(--motion);}
+  .btn-primary:hover{background:transparent;color:var(--motion);}
+  .btn-secondary{color:var(--text-dim);}
+  .btn-secondary:hover{color:var(--text);border-color:var(--text-dim);}
+
+  footer{
+    padding:32px 40px;
+    display:flex;
+    justify-content:space-between;
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-faint);
+    letter-spacing:0.05em;
+    border-top:1px solid var(--border);
+    flex-wrap:wrap;
+    gap:10px;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <img src="IMAGE/sj 5.png" alt="IMAGE" width="80" height="60">
+  <div class="nav-logo"><span class="dot"></span> SOLO.FILES</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="viewfinder">
+    <span class="corner tl"></span><span class="corner tr"></span>
+    <span class="corner bl"></span><span class="corner br"></span>
+
+    <div class="hud-row">
+      <div class="rec"><span class="rdot"></span> REC</div>
+      <div id="timecode">00:00:00:00</div>
+      <div>DODOMA, TZ</div>
+    </div>
+
+    <div class="hero-center">
+      <div class="hero-eyebrow">Portfolio — Take 01</div>
+      <h1>SOLO</h1>
+      <div class="hero-role">
+        <span class="role-dev">Developer</span><span class="sep">/</span>
+        <span class="role-design">Designer</span><span class="sep">/</span>
+        <span class="role-motion">Motion Creator</span>
+      </div>
+    </div>
+
+    <div class="hero-footer-row">
+      <div>SOLO JANGU WILLIAM</div>
+      <div class="scroll-cue"><span>Scroll</span><span class="arrow">↓</span></div>
+      <div>UDOM — MULTIMEDIA TECH &amp; ANIMATION</div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== ABOUT ===== -->
+<section id="about">
+  <div class="section-label">01 — About</div>
+  <h2 class="section-title">Building things end-to-end: the code, the interface, and the story around it.</h2>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>I'm <strong>Solo Jangu William</strong>, known as <strong>Kane</strong>  a second-year Multimedia Technology and Animation student at the <strong>University of Dodoma</strong>, based in Dodoma, Tanzania.</p>
+      <p>I move across three lanes that most people keep separate: I <strong>build</strong> full-stack applications, I <strong>design</strong> the interfaces people actually touch, and I <strong>shoot and edit</strong> the video that tells the story around them. Most of my recent work  from a campus note-sharing platform to a portfolio management system to a short documentary has used all three at once.</p>
+      <p>Right now I'm focused on taking work rooted in Dodoma and making it good enough to stand anywhere local craft, global standard.</p>
+    </div>
+    <div class="props-panel">
+      <div class="props-head">Project properties</div>
+      <div class="prop-row"><span class="prop-key">Location</span><span class="prop-val">Dodoma, Tanzania</span></div>
+      <div class="prop-row"><span class="prop-key">Role</span><span class="prop-val">Full-stack Dev / UI Designer / Video Editor / Graphics</span></div>
+      <div class="prop-row"><span class="prop-key">Studying</span><span class="prop-val">Multimedia Tech &amp; Animation, UDOM</span></div>
+      <div class="prop-row"><span class="prop-key">Tools</span><span class="prop-val">VS Code, XAMPP, DaVinci Resolve</span></div>
+      <div class="prop-row"><span class="prop-key">Status</span><span class="prop-val">Open to freelance &amp; collab</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WORK / TIMELINE ===== -->
+<section id="work">
+  <div class="section-label">02 — Work</div>
+  <h2 class="section-title">The timeline. Three tracks, one edit.</h2>
+
+  <div class="timeline-wrap">
+    <div class="ruler">
+      <span>00:00</span><span>00:15</span><span>00:30</span><span>00:45</span><span>01:00</span>
+    </div>
+
+    <div class="track" data-track="dev">
+      <div class="track-label"><span class="dot"></span> Dev <span class="count">(3)</span></div>
+      <div class="lane">
+        <div class="clip" tabindex="0" style="left:4%;width:30%"
+          data-title="UDOM Notes Hub" data-track="dev"
+          data-meta="Full-stack · Campus platform"
+          data-desc="A full-stack note-sharing platform for UDOM students. Handles uploads, course-based browsing, and accounts, built to make finding good class notes less of a scavenger hunt."
+          data-stack="React (Vite),Tailwind CSS,Node.js,Express,MySQL">
+          <div class="clip-name">UDOM Notes Hub</div>
+          <div class="clip-tag">React · Node · MySQL</div>
+        </div>
+        <div class="clip" tabindex="0" style="left:38%;width:26%"
+          data-title="PortfolioHub" data-track="dev"
+          data-meta="Group project · CP 222"
+          data-desc="A digital portfolio management system built with a team for the Open Source Technologies course. Full authentication and CRUD, so students can publish and manage their own portfolio content."
+          data-stack="PHP,MySQL,HTML/CSS,Authentication">
+          <div class="clip-name">PortfolioHub</div>
+          <div class="clip-tag">PHP · MySQL</div>
+        </div>
+        <div class="clip" tabindex="0" style="left:68%;width:26%"
+          data-title="Student Performance Dashboard" data-track="dev"
+          data-meta="Coursework · CP 221"
+          data-desc="An interactive dashboard for tracking student performance, built for Internet Programming 1 with an emphasis on understanding every line rather than copying a template."
+          data-stack="jQuery,Bootstrap,JavaScript">
+          <div class="clip-name">Student Dashboard</div>
+          <div class="clip-tag">jQuery · Bootstrap</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="track" data-track="design">
+      <div class="track-label"><span class="dot"></span> Design <span class="count">(3)</span></div>
+      <div class="lane">
+        <div class="clip" tabindex="0" style="left:6%;width:24%"
+          data-title="Solo — Personal Site" data-track="design"
+          data-meta="Personal brand"
+          data-desc="A clean, minimal single-page portfolio built to introduce Kane as a brand — the first version of the personal site this new build replaces."
+          data-stack="HTML,CSS,JavaScript">
+          <div class="clip-name">Solo</div>
+          <div class="clip-tag">Personal site</div>
+        </div>
+        <div class="clip" tabindex="0" style="left:36%;width:28%"
+          data-title="Ladha" data-track="design"
+          data-meta="Restaurant ordering UI"
+          data-desc="A Tanzanian restaurant ordering site built around authentic local dishes and TZS pricing — designed to feel warm and familiar rather than like a generic food-delivery template."
+          data-stack="HTML,CSS,JavaScript">
+          <div class="clip-name">Ladha</div>
+          <div class="clip-tag">Ordering site</div>
+        </div>
+        <div class="clip" tabindex="0" style="left:70%;width:24%"
+          data-title="CINEMAX" data-track="design"
+          data-meta="Movie browsing site"
+          data-desc="A modern, minimal movie discovery site — clean grids and a dark theme built to put film posters and details front and center."
+          data-stack="HTML,CSS,JavaScript">
+          <div class="clip-name">CINEMAX</div>
+          <div class="clip-tag">Movie site</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="track" data-track="motion">
+      <div class="track-label"><span class="dot"></span> Motion <span class="count">(2)</span></div>
+      <div class="lane">
+        <div class="clip" tabindex="0" style="left:6%;width:38%"
+          data-title="Campus Life — Documentary" data-track="motion"
+          data-meta="Short documentary"
+          data-desc="A short documentary capturing everyday campus life at UDOM, shot on a Canon EOS 1200D and edited in DaVinci Resolve, analyzed across technical production dimensions for CD 223."
+          data-stack="Canon EOS 1200D,DaVinci Resolve,Sound Editing">
+          <div class="clip-name">Campus Life</div>
+          <div class="clip-tag">Documentary</div>
+        </div>
+        <div class="clip upcoming" tabindex="0" style="left:50%;width:30%"
+          data-title="Motion Reel" data-track="motion"
+          data-meta="In progress"
+          data-desc="A motion graphics and animation reel currently in production, pulling together short animated pieces from coursework and personal experiments."
+          data-stack="Animation,DaVinci Resolve">
+          <div class="clip-name">Motion Reel</div>
+          <div class="clip-tag">In progress</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-panel" id="detailPanel">
+      <div class="detail-head">
+        <span class="detail-swatch" id="detailSwatch"></span>
+        <span class="detail-title" id="detailTitle"></span>
+      </div>
+      <div class="detail-meta" id="detailMeta"></div>
+      <p class="detail-desc" id="detailDesc"></p>
+      <div class="detail-stack" id="detailStack"></div>
+    </div>
+    <div class="detail-hint" id="detailHint">Select a clip above to view its details →</div>
+  </div>
+</section>
+
+<!-- ===== SKILLS ===== -->
+<section id="skills">
+  <div class="section-label">03 — Skills</div>
+  <h2 class="section-title">The toolkit behind every track.</h2>
+  <div class="skills-groups">
+    <div class="skill-group" data-t="dev">
+      <div class="skill-group-head"><span class="dot"></span> Dev</div>
+      <div class="skill-list">
+        <span class="skill-chip">PHP</span>
+        <span class="skill-chip">MySQL</span>
+        <span class="skill-chip">JavaScript</span>
+        <span class="skill-chip">React</span>
+        <span class="skill-chip">Node.js / Express</span>
+        <span class="skill-chip">Tailwind CSS</span>
+        <span class="skill-chip">jQuery</span>
+        <span class="skill-chip">Bootstrap</span>
+        <span class="skill-chip">Git / GitHub</span>
+        <span class="skill-chip">html / css </span>
+      </div>
+    </div>
+    <div class="skill-group" data-t="design">
+      <div class="skill-group-head"><span class="dot"></span> Design</div>
+      <div class="skill-list">
+        <span class="skill-chip">UI Design</span>
+        <span class="skill-chip">Graphic Design</span>
+        <span class="skill-chip">Branding</span>
+        <span class="skill-chip">Layout &amp; Typography</span>
+        <span class="skill-chip">Responsive Design</span>
+      </div>
+    </div>
+    <div class="skill-group" data-t="motion">
+      <div class="skill-group-head"><span class="dot"></span> Motion</div>
+      <div class="skill-list">
+        <span class="skill-chip">DaVinci Resolve</span>
+        <span class="skill-chip">Video Production</span>
+        <span class="skill-chip">Camera Operation</span>
+        <span class="skill-chip">Sound Editing</span>
+        <span class="skill-chip">Animation Basics</span>
+        <span class="skill-chip">Motion Graphics</span>
+        <span class="skill-chip">Video Editing</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section id="contact">
+  <div class="contact-panel">
+    <div class="section-label">04 — Contact</div>
+    <h2 class="contact-title">Got something to build?<br>Let's <span class="accent">render</span> it together.</h2>
+    <div class="contact-actions">
+      <a class="btn btn-primary" href="mailto:your.sollojangu94@gmail.com">sollojangu94@gmail.com</a>
+      <a class="btn btn-secondary" href="https://github.com/your-username" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn btn-secondary" href="#" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>© 2026 KANE — SOLO JANGU WILLIAM</div>
+  <div>END OF TIMELINE</div>
+  <div>DODOMA, TANZANIA</div>
+</footer>
+
+<script>
+  // Running timecode in hero HUD
+  let frame = 0;
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function tick(){
+    frame++;
+    const totalSeconds = Math.floor(frame / 24);
+    const f = frame % 24;
+    const h = Math.floor(totalSeconds/3600);
+    const m = Math.floor((totalSeconds%3600)/60);
+    const s = totalSeconds%60;
+    const el = document.getElementById('timecode');
+    if(el) el.textContent = `${pad(h)}:${pad(m)}:${pad(s)}:${pad(f)}`;
+  }
+  setInterval(tick, 1000/24);
+
+  // Clip detail panel
+  const clips = document.querySelectorAll('.clip');
+  const panel = document.getElementById('detailPanel');
+  const hint = document.getElementById('detailHint');
+  const swatch = document.getElementById('detailSwatch');
+  const title = document.getElementById('detailTitle');
+  const meta = document.getElementById('detailMeta');
+  const desc = document.getElementById('detailDesc');
+  const stackWrap = document.getElementById('detailStack');
+
+  const trackColor = { dev:'var(--dev)', design:'var(--design)', motion:'var(--motion)' };
+
+  function showClip(clip){
+    clips.forEach(c => c.classList.remove('active'));
+    clip.classList.add('active');
+
+    const t = clip.dataset.track;
+    swatch.style.background = trackColor[t];
+    title.textContent = clip.dataset.title;
+    meta.textContent = clip.dataset.meta;
+    desc.textContent = clip.dataset.desc;
+    stackWrap.innerHTML = '';
+    clip.dataset.stack.split(',').forEach(item => {
+      const chip = document.createElement('span');
+      chip.className = 'stack-chip';
+      chip.textContent = item;
+      stackWrap.appendChild(chip);
+    });
+
+    hint.style.display = 'none';
+    panel.classList.add('open');
+  }
+
+  clips.forEach(clip => {
+    clip.addEventListener('click', () => showClip(clip));
+    clip.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        showClip(clip);
+      }
+    });
+  });
+
+  // Open first clip by default on larger screens
+  if(window.innerWidth > 720 && clips.length){
+    showClip(clips[0]);
+  }
+</script>
+
+</body>
+</html>
